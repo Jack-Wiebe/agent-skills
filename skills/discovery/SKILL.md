@@ -1,20 +1,20 @@
 ---
 name: discovery
-description: Run a read-only, question-led assessment of a project's architecture, dependencies, structure, maintenance, product opportunities, scope, scaling, or deployment direction. Use when the user asks what to improve or wants to explore project direction, not to implement a change.
+description: Run a read-only, question-led assessment of a project's architecture, dependencies, structure, maintenance, risks, product opportunities, scope, scaling, or deployment direction. Use when the user says ideate, brainstorm, or grill an idea, asks what the project should become or improve, wants an open-ended assessment, or asks where to go next; read-only and never implements changes.
 ---
 
 # Project discovery
 
-Discovery helps the user understand the project as it stands and explore promising directions. It is not a feature, bug, or chore implementation path.
+Discovery helps the user understand the project as it stands and explore promising directions. It is not a feature, bug, or chore implementation path. Loading this skill starts a read-only assessment; it is not approval to implement anything.
 
 ## Process
 
-1. Establish the user's focus and desired breadth. If the request is broad, ask which areas matter before conducting a large review.
-2. Inspect relevant files first: source structure, architecture notes, dependency manifests and lockfiles, tests, build/deployment configuration, and project documentation as relevant to the focus.
+1. Establish the user's focus and desired breadth. If the request is broad, use the question picker to ask which areas matter before conducting a large review.
+2. Inspect relevant files first: source structure, architecture notes, dependency manifests and lockfiles, tests, build/deployment configuration, and project documentation. Read `GLOSSARY.md` when present to understand domain language.
 3. Separate direct observations from inferences and hypotheses. Cite repository evidence with paths and line references where available.
-4. Ask targeted questions after inspection to resolve gaps in goals, constraints, users, scale, operational needs, and tradeoffs. Do not invent business context.
+4. Ask targeted questions after inspection to resolve gaps in goals, constraints, users, scale, operational needs, and tradeoffs. Use the question picker per `AGENTS.md`, including the required Dig deeper option, and do not invent business context.
 5. When current external facts materially affect the answer, research them in-session and cite the sources in the brief. Keep the project read-only. If a research path requires a persistent project artifact, ask before creating it.
-6. Synthesize an evidence-backed brief, then ask which candidate the user wants to pursue. A selected candidate moves to `/workflow` for classification, grilling, a plan, and approval.
+6. Synthesize an evidence-backed brief, then ask which candidate the user wants to pursue using the question picker. A selected candidate moves to `/workflow` for classification, grilling, a plan, and approval.
 
 ## Lenses
 
