@@ -26,7 +26,3 @@ Provide one after every feature, bug, or chore. Each item should name a concrete
 | 1 | [e.g. install into a fresh target] | [files copied, no overwrite of existing files] | [ ] |
 | 2 | [e.g. trigger the changed behavior] | [observable outcome] | [ ] |
 | 3 | [e.g. check harness skill discovery] | [skill listed and loads] | [ ] |
-
-## Harness checks (pack projects)
-
-When testing a change to workflow skills or install docs, verify each supported harness on a fresh target and check inference triggers with prompts such as "let's ideate" and concrete work prompts. The user runs the manual smoke tests.

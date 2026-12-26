@@ -11,6 +11,14 @@ python3 -m unittest discover -s tests -v
 python3 scripts/validate_skills.py
 ```
 
+The test suite covers the pack validator (`tests/test_validate_skills.py`) and installer (`tests/test_install.py`):
+
+- installs into a fresh target for each harness mapping (opencode, Copilot CLI, Claude Code);
+- validates required existing-directory `--target`, harness choices, invalid input, and paths with spaces;
+- checks `--dry-run` writes nothing and previews create/merge/skip actions and merged blocks;
+- checks sentinel doc merging (existing content first, LF/CRLF/newline handling, GLOSSARY `Workflow terms` only), idempotent re-runs, per-file skips, dangling-marker and missing-source preflight errors with zero target changes;
+- verifies `planning/`, `opencode.json`, and unrelated target files stay untouched.
+
 The validator (`scripts/validate_skills.py`, Python standard library only) checks:
 
 - every `skills/*` folder has a `SKILL.md`;
@@ -21,23 +29,26 @@ The validator (`scripts/validate_skills.py`, Python standard library only) check
 - internal relative Markdown links resolve (links in fenced/inline code are ignored);
 - every `skills/*` folder is listed as `/<skill>` in both `AGENT_SKILLS.md` and `README.md`.
 
-CI runs both commands on push and pull request via `.github/workflows/validate.yml` (Python 3 standard library only; no migrations or Git mutation).
+CI runs both commands on push and pull request via `.github/workflows/validate.yml` on Ubuntu, Windows, and macOS (Python 3 standard library only; no migrations or Git mutation).
 
 ## Manual smoke checklist
 
-Smoke tests are run by the user; agents must supply a checklist after every feature, bug, or chore and never commit or stage the results. For changes to this pack, cover a fresh target directory and an existing-file target directory, then check the affected harness(es):
+Smoke tests are run by the user; agents must supply a checklist after every feature, bug, or chore and never commit or stage the results. For changes to this pack, cover installer fresh/existing targets and the affected harness smoke checks:
 
 | # | Action or command | Expected result | Result |
 |---|---|---|---|
-| 1 | Copy the pack files into a fresh target following README, using opencode `.opencode/skills/` | `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, `templates/`, and all 8 skill folders are created | [ ] |
-| 2 | Re-run the README copy commands against a target that already has an `AGENTS.md` and one installed skill | Existing files are left untouched; commands report "Exists, skipped (merge manually)" | [ ] |
-| 3 | Start a new opencode session in this repo after root `opencode.json` loads | The 8 pack skills are advertised; mentioning `@workflow` or `@feature` loads the skill | [ ] |
-| 4 | In opencode, send an ideation prompt such as "let's ideate on the next phase" | The harness infers/loads `discovery` (or `@discovery` can be used explicitly), and it stays read-only | [ ] |
-| 5 | In opencode, trigger a workflow question and choose "Dig deeper (pros/cons)" | Pros/cons are shown for each option and the same question picker is redisplayed | [ ] |
-| 6 | In Copilot CLI, after installing per README, run `copilot skill list` or `/skills list` | The 8 pack skills appear; `/skills get workflow` points to the installed skill | [ ] |
-| 7 | In Claude Code, after installing to `.claude/skills/`, run `/skills` (or `/reload-skills`) | The 8 pack skills appear; a collision warning is investigated if a personal skill has the same name | [ ] |
-| 8 | Ask for `/pre-commit-review` (or follow `skills/pre-commit-review/SKILL.md`) on a worktree with changes and no changes | Report is read-only and always includes a Conventional Commits suggestion; no Git mutation | [ ] |
-| 9 | Check `/pr-review` with missing criteria | It asks for the task title and approved criteria instead of inventing a "planning ID" or criteria | [ ] |
-| 10 | Clean up the throwaway target directory | No repository files or Git history were mutated by install/smoke steps | [ ] |
+| 1 | Create an empty temp target and run `python3 scripts/install.py --target <target> --dry-run` | Planned creates are printed with no merge/skip; target remains empty | [ ] |
+| 2 | Run `python3 scripts/install.py --target <target>` on the fresh target | `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, templates, and 8 skills under `.opencode/skills/` are created; no `planning/`; `opencode.json` absent | [ ] |
+| 3 | Re-run the same install command | Every action is skipped and files are unchanged (`Created: 0`) | [ ] |
+| 4 | In a target with existing `AGENTS.md` and `GLOSSARY.md` (with project domain terms), run the installer | Existing content stays first; sentinel block appended after it; GLOSSARY `Workflow terms` appended once with existing domain terms intact | [ ] |
+| 5 | In a target whose `AGENTS.md` has only `<!-- BEGIN agent-workflow-pack -->`, run the installer | Non-zero error naming the file/marker; target unchanged (no other files created) | [ ] |
+| 6 | In a target with existing `templates/TESTING.md` and skill file, run the installer | Existing files are untouched and reported skipped; missing files are created | [ ] |
+| 7 | On Windows, run `py -3 scripts\install.py --target <target> --dry-run`, then a fresh install | Same planned actions and created files as Linux/macOS | [ ] |
+| 8 | Start a new opencode session in this repo after root `opencode.json` loads | The 8 pack skills are advertised; mentioning `@workflow` or `@feature` loads the skill | [ ] |
+| 9 | In opencode, send an ideation prompt such as "let's ideate on the next phase" and trigger "Dig deeper (pros/cons)" | `discovery` is inferred/loaded read-only; Dig deeper shows tradeoffs and redisplays the question | [ ] |
+| 10 | In Copilot CLI, after installing skills per README, run `copilot skill list` or `/skills list` | The 8 pack skills appear; `/skills get workflow` points to the installed skill | [ ] |
+| 11 | In Claude Code, after installing skills to `.claude/skills/`, run `/skills` (or `/reload-skills`) | The 8 pack skills appear; a collision warning is investigated if a personal skill has the same name | [ ] |
+| 12 | Ask for `/pre-commit-review` on a worktree with changes and no changes; check `/pr-review` with missing criteria | Pre-commit review is read-only with a Conventional Commits suggestion; PR review asks for task title/criteria instead of inventing a planning ID or criteria | [ ] |
+| 13 | Clean up the throwaway target directories | No repository files or Git history were mutated by install/smoke steps | [ ] |
 
 Known limits: skill inference is model judgment rather than deterministic routing, harness discovery paths/versions can change, and `gh skill install` is a preview feature whose destinations should be verified on your `gh` version.

@@ -8,7 +8,7 @@ A portable, human-approved workflow pack for AI coding agents. This pack is **op
 - `skills/` — eight self-contained workflow skills: `/workflow`, `/discovery`, `/feature`, `/bug`, `/chore`, `/testing`, `/pre-commit-review`, `/pr-review`.
 - `templates/` — optional starters for target projects: `planning/{backlog,in-progress,completed}.md`, `TESTING.md`, and `docs/adr/0000-template.md`.
 
-This repository also keeps its own tracker in `planning/`, its validator/tests in `scripts/` and `tests/`, and its testing guide in [`TESTING.md`](TESTING.md). Those are maintenance tooling for this pack; target projects receive the starter files from `templates/`.
+This repository also keeps its own tracker in `planning/`, its installer/validator and tests in `scripts/` and `tests/`, and its testing guide in [`TESTING.md`](TESTING.md). Those are maintenance tooling for this pack; target projects receive the starter files from `templates/`.
 
 ## How harnesses consume and choose skills
 
@@ -38,40 +38,45 @@ Paths and behavior were checked against **opencode 2.1.2** (primary), **GitHub C
 
 ## Install in a project
 
-Run from the directory containing this pack. The commands below are **safe by default**: they skip any existing destination and tell you to merge instead of overwriting. Set the paths for your machine:
+The installer is a Python 3 standard-library script with no third-party dependencies. Run it from a local checkout of this pack, pointing at an existing target project directory.
+
+On Linux or macOS:
 
 ```sh
-PACK=/path/to/agent-skills
-TARGET=/path/to/project
-
-copy_if_absent() {
-  src=$1
-  dest=$2
-  if [ -e "$dest" ]; then
-    printf 'Exists, skipped (merge manually): %s\n' "$dest"
-  else
-    mkdir -p "$(dirname "$dest")"
-    cp -R "$src" "$dest"
-  fi
-}
-
-copy_if_absent "$PACK/AGENTS.md" "$TARGET/AGENTS.md"
-copy_if_absent "$PACK/AGENT_SKILLS.md" "$TARGET/AGENT_SKILLS.md"
-copy_if_absent "$PACK/GLOSSARY.md" "$TARGET/GLOSSARY.md"
-copy_if_absent "$PACK/templates" "$TARGET/templates"
+python3 scripts/install.py --target /path/to/project
 ```
 
-If `AGENTS.md`, `AGENT_SKILLS.md`, or `GLOSSARY.md` already exists in the target, do not replace it. Merge the workflow rules, skill index, and `Workflow terms` section into the existing files. For `GLOSSARY.md`, keep the target's project-domain terms and add the workflow definitions from this pack. Do not copy this repository's own `planning/` tracker into a target project; target projects initialize their own planning files only after approval, using `templates/planning/` as starters.
+On Windows (PowerShell or cmd):
 
-### opencode (primary)
-
-```sh
-SKILLS_DIR="$TARGET/.opencode/skills"
-for skill in "$PACK"/skills/*/; do
-  skill="${skill%/}"
-  copy_if_absent "$skill" "$SKILLS_DIR/$(basename "$skill")"
-done
+```powershell
+py -3 scripts\install.py --target C:\path\to\project
 ```
+
+Options:
+
+- `--target DIR` (required): an existing target project directory.
+- `--harness opencode|copilot|claude`: skills directory to install into; defaults to `opencode`.
+- `--dry-run`: print planned `create` / `merge` / `skip` actions and merged-document previews without writing anything.
+
+| `--harness` | Installed skills directory |
+|---|---|
+| `opencode` (default) | `.opencode/skills/` |
+| `copilot` | `.github/skills/` |
+| `claude` | `.claude/skills/` |
+
+The installer copies `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, all `templates/**` files, and the eight skill folders into the chosen harness directory. It never copies this repository's `planning/` tracker and never creates or modifies `opencode.json`.
+
+Safety rules:
+
+- Existing `AGENTS.md`, `AGENT_SKILLS.md`, or `GLOSSARY.md` are not overwritten. The installer appends a delimited block (`<!-- BEGIN agent-workflow-pack -->` … `<!-- END agent-workflow-pack -->`) after the existing content, preserving the file's line endings. For `GLOSSARY.md`, only the pack's `Workflow terms` section is appended so the target's `Project domain terms` stay intact. Review merged docs after installing, since project-specific rules and pack rules may need reconciling.
+- Existing template and skill files are skipped per-file and left untouched. There is no overwrite or `--force` option.
+- Re-running skips docs that already contain the pack markers and docs identical to the pack source; hand edits inside the managed block are not auto-updated.
+- A dangling or malformed sentinel marker, or a missing pack source file, stops the installer before anything is written.
+- `--dry-run` previews every planned action.
+
+After installing, restart or start a new session in opencode (or reload skills in your harness) and verify a skill ID loads. See [`TESTING.md`](TESTING.md) for the smoke checklist.
+
+### Harness notes
 
 - opencode also discovers `.claude/skills/` and `.agents/skills/`; install into one of those instead if the target already uses it. Do not duplicate the same skill ID across them.
 - If you vendor this pack inside the target (for example at `$TARGET/skills/`), you can point opencode at it by adding or merging into the target's `opencode.json`:
@@ -84,37 +89,12 @@ done
   ```
 
   Never replace an existing `opencode.json`; merge the `skills` array. (This repository's own root `opencode.json` does this for `./skills`.) A `skills` entry is resolved from the active opencode working directory.
-- Restart opencode or start a new session after installing or changing `opencode.json`, then verify a skill ID appears/loads (for example `@workflow`).
-
-### GitHub Copilot CLI
-
-```sh
-SKILLS_DIR="$TARGET/.github/skills"
-for skill in "$PACK"/skills/*/; do
-  skill="${skill%/}"
-  copy_if_absent "$skill" "$SKILLS_DIR/$(basename "$skill")"
-done
-```
-
-- `.github/skills/` is the Copilot-native project path; `.claude/skills/` and `.agents/skills/` are also read by Copilot CLI. Personal skills can go in `~/.copilot/skills/` or `~/.agents/skills/`.
-- Verify with `copilot skill list` or `/skills list`, and inspect one with `/skills get workflow`. Run `/skills reload` in an active session after adding files.
-
-### Claude Code
-
-```sh
-SKILLS_DIR="$TARGET/.claude/skills"
-for skill in "$PACK"/skills/*/; do
-  skill="${skill%/}"
-  copy_if_absent "$skill" "$SKILLS_DIR/$(basename "$skill")"
-done
-```
-
 - `.claude/skills/` is also read by opencode and Copilot CLI, so it is the one common path if you deliberately want a single install for all three.
-- Claude Code also loads `.claude/skills/` from parent directories up to the repo root, nested working directories, and `~/.claude/skills/`. Check `/skills` after installing; run `/reload-skills` if a newly added skill does not appear.
+- Verify with `copilot skill list` or `/skills list`, inspect one with `/skills get workflow`, and run `/skills reload` in an active session after adding files (Copilot CLI). In Claude Code check `/skills` after installing; run `/reload-skills` if a newly added skill does not appear.
 
 ### Alternative: `gh skill install` (preview)
 
-If your GitHub CLI supports the preview `gh skill` commands, it can copy all `skills/*/SKILL.md` skills from this repository into a harness's project scope:
+If your GitHub CLI supports the preview `gh skill` commands, it can copy all `skills/*/SKILL.md` skills from this repository into a harness's project scope (skills only; use the installer above for docs and templates):
 
 ```sh
 gh skill install Jack-Wiebe/agent-skills --agent opencode --scope project --all
