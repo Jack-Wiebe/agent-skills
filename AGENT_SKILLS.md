@@ -15,8 +15,9 @@ Skills may be loaded automatically when their description matches your request, 
 | `/pre-commit-review` | Read-only review of all worktree changes against `HEAD`, with a suggested commit message. |
 | `/pr-review` | Read-only incoming-PR readiness review against approved criteria and evidence. |
 | `/setup-help` | Manual-only guided setup walkthrough: one current step plus up to 8 remaining headline items; invoke explicitly by name (never auto-invoked). |
+| `/audit-decisions` | Manual-only read-only decision audit after a feature or discovery session: only uncertain decisions with 0-100% confidence, why unsure, alternatives, revisit step, and a copyable handoff section; invoke explicitly by name (never auto-invoked). |
 
-Manual-only skills set `disable-model-invocation: true` in `SKILL.md` frontmatter. The supported harnesses hide them from automatic model invocation and load them only when explicitly requested by name; `/setup-help` is manual-only.
+Manual-only skills set `disable-model-invocation: true` in `SKILL.md` frontmatter. The supported harnesses hide them from automatic model invocation and load them only when explicitly requested by name; `/setup-help` and `/audit-decisions` are manual-only.
 
 These are project workflows, not a catalog of every installed plugin. To check availability, use your harness's skill list or commands (for example Copilot CLI `/skills list` or `copilot skill list`; Claude Code `/skills`; opencode's skill picker or `@skill-id` mention). Skill availability and plugin names vary across machines.
 

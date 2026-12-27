@@ -51,3 +51,11 @@ Completed tasks are recorded here only after the user confirms completion.
 - **Outcome:** Required suggested commit messages to appear under the `### Suggested commit message` heading in a standalone fenced `text` code block with no double quote characters (single quotes or backticks instead). Updated `AGENTS.md` handoff and `/pre-commit-review` rules, `skills/pre-commit-review/SKILL.md`, and `TESTING.md` row 14 for dirty and clean worktrees.
 - **Verification:** `python3 -m unittest discover -s tests -v` (40 tests OK); `python3 scripts/validate_skills.py` (8 skills passed); `git diff --check` clean; pre-commit review reported no findings; user confirmed manual smoke tests passed. No scripts/templates/installer/CI changes.
 - **Follow-ups:** None queued.
+
+### Task: Manual-only audit-decisions skill
+
+- **Classification:** feature
+- **Completed:** 2026-12-27
+- **Outcome:** Added `skills/audit-decisions/SKILL.md` (`disable-model-invocation: true` only) for read-only post-feature/discovery decision audits: gathers conversation plus read-only tracker/ADR/glossary/diff context, audits important decisions, assigns 0–100% confidence with explicit unsure judgment, reports only uncertain decisions with decision/confidence/why unsure/alternatives/revisit step, and includes a copyable `## Decision audit handoff` section. Read-only by default; may offer an explicit-approval handoff file save. Updated `AGENT_SKILLS.md`, `README.md` (ten skills/manual-only notes/counts), `TESTING.md` (counts and smoke rows), and `tests/test_install.py` expected skill count to 10; parked `setup-help` in `planning/backlog.md` with checkpoint.
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (10 skills passed); `git diff --check` clean; user confirmed manual smoke test passed. No installer/validator logic, templates, CI, other skills, `AGENTS.md`, or `opencode.json` changes.
+- **Follow-ups:** `setup-help` remains parked in backlog awaiting its manual smoke validation.
