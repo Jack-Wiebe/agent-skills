@@ -27,3 +27,19 @@ Completed tasks are recorded here only after the user confirms completion.
 - **Outcome:** Resolved the temp root in `tests/test_install.py` `setUp` so relative-path assertions compare canonical paths on Windows (short `RUNNER~1` vs long `runneradmin` paths). Installer behavior unchanged.
 - **Verification:** `python3 -m unittest discover -s tests -v` (35 tests OK); `python3 scripts/validate_skills.py` (8 skills passed); `git diff --check` clean. Pushed as `12e14b1`; CI run `52038982016` passed on ubuntu-latest, windows-latest, and macos-latest.
 - **Follow-ups:** None queued.
+
+### Task: Add --force overwrite flag to installer
+
+- **Classification:** feature
+- **Completed:** 2026-12-27
+- **Outcome:** Added `--force` to `scripts/install.py` to overwrite existing docs, templates, and skill files with pack sources (whole-file replacement, no backups), bypassing doc marker errors under force while keeping default merge/skip behavior unchanged. Dry-run reports `overwrite:` actions and summaries include `Overwritten:` counts. Added 5 tests, updated README and TESTING docs.
+- **Verification:** `python3 -m unittest discover -s tests -v` (40 tests OK); `python3 scripts/validate_skills.py` (8 skills passed); `git diff --check` clean; throwaway smoke verified dry-run no-writes, overwrite byte parity, marker removal, unrelated file untouched. Pushed as `bd67c19`; CI run `52040617975` passed.
+- **Follow-ups:** None queued.
+
+### Task: Fix Dig deeper analysis hidden in reasoning
+
+- **Classification:** bug
+- **Completed:** 2026-12-27
+- **Outcome:** Strengthened the question-tool rules in `AGENTS.md` so selecting `"Dig deeper (pros/cons)"` requires visible Markdown pros/cons covering every presented option before re-displaying the identical question picker (same questions/options/order/labels including Dig deeper), never only hidden reasoning, with separate messages if the harness requires. Updated `TESTING.md` smoke row 11 to verify this and repeat 2–3 times.
+- **Verification:** `python3 -m unittest discover -s tests -v` (40 tests OK); `python3 scripts/validate_skills.py` (8 skills passed); `git diff --check` clean. User confirmed the Dig deeper fix looked good. No code/skills/templates/installer changes.
+- **Follow-ups:** None queued.

@@ -65,7 +65,9 @@ Grill every concrete task before planning:
 
 - Group independent questions into one picker round where the tool supports it; keep dependent questions for later.
 - Put the recommended option first, label it Recommended, and phrase it so "yes" accepts it.
-- Every question picker must include an option labeled **"Dig deeper (pros/cons)"** stating that it will give pros and cons for each presented option and then re-ask the question(s). If selected, explain the pros and cons of every option, then re-display the same question(s) in the question picker. Do not rely on an automatically added free-form option for this.
+- Every question picker must include an option labeled **"Dig deeper (pros/cons)"** stating that it will give pros and cons for each presented option and then re-ask the question(s). Do not rely on an automatically added free-form option for this.
+- If the user selects **"Dig deeper (pros/cons)"**, your visible reply must include a Markdown pros/cons section (for example `## Pros and cons`) giving pros and cons for every option that was presented. Put this explanation in visible chat output, not only in hidden reasoning or thoughts.
+- Only after that visible pros/cons section may you re-display the same question(s) in the question picker, with the same questions, options, order, and labels, including the **"Dig deeper (pros/cons)"** option again. Never call the question tool again without first emitting the visible pros/cons text; if the harness requires separate turns, send the pros/cons message first and re-ask in a later message.
 
 Read the project glossary when present. Challenge conflicting or overloaded terms and ask concrete scenarios to test boundaries. After plan approval, update the glossary for resolved domain terms and offer an ADR only for a hard-to-reverse, surprising tradeoff with genuine alternatives.
 
