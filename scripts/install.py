@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Install the workflow pack into a target project safely.
 
-The installer never overwrites existing files, never copies this repository's
-planning tracker, and never modifies opencode.json. Existing root docs are
-merged by appending a delimited pack block; existing templates and skill files
-are skipped untouched.
+By default the installer never overwrites existing files: existing root docs
+are merged by appending a delimited pack block, and existing templates and
+skill files are skipped untouched. Pass --force to overwrite existing
+destinations with the pack sources. The installer never copies this
+repository's planning tracker and never modifies opencode.json.
 """
 
 from __future__ import annotations
@@ -99,8 +100,10 @@ def _validate_sources(
     return doc_paths, template_files, skill_files
 
 
-def _file_action(source: Path, dest: Path) -> Action:
+def _file_action(source: Path, dest: Path, force: bool = False) -> Action:
     if dest.exists():
+        if force:
+            return Action("overwrite", dest, source=source)
         return Action("skip", dest, source=source, reason="already exists")
     return Action("create", dest, source=source)
 
@@ -185,7 +188,10 @@ def _merge_existing_doc(source: Path, dest: Path) -> Action:
 
 
 def plan_install(
-    pack_root: Path, target_root: Path, harness: str = "opencode"
+    pack_root: Path,
+    target_root: Path,
+    harness: str = "opencode",
+    force: bool = False,
 ) -> list[Action]:
     if harness not in HARNESS_SKILL_DIRS:
         raise InstallError(f"unsupported harness: {harness}")
@@ -198,27 +204,30 @@ def plan_install(
     for source in doc_paths:
         dest = target_root / source.name
         if dest.exists():
-            actions.append(_merge_existing_doc(source, dest))
+            if force:
+                actions.append(Action("overwrite", dest, source=source))
+            else:
+                actions.append(_merge_existing_doc(source, dest))
         else:
             actions.append(Action("create", dest, source=source))
 
     for source in template_files:
         relative = source.relative_to(pack_root / TEMPLATES_DIR)
         dest = target_root / TEMPLATES_DIR / relative
-        actions.append(_file_action(source, dest))
+        actions.append(_file_action(source, dest, force=force))
 
     harness_dir = HARNESS_SKILL_DIRS[harness]
     for source in skill_files:
         relative = source.relative_to(pack_root / SKILLS_DIR)
         dest = target_root / harness_dir / relative
-        actions.append(_file_action(source, dest))
+        actions.append(_file_action(source, dest, force=force))
 
     return actions
 
 
 def apply_actions(actions: list[Action]) -> None:
     for action in actions:
-        if action.kind == "create":
+        if action.kind in ("create", "overwrite"):
             assert action.source is not None
             action.path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(action.source, action.path)
@@ -244,9 +253,12 @@ def install_pack(
     target_root: Path,
     harness: str = "opencode",
     dry_run: bool = False,
+    force: bool = False,
 ) -> list[Action]:
     resolved_target = _validate_target(target_root)
-    actions = plan_install(Path(pack_root), resolved_target, harness=harness)
+    actions = plan_install(
+        Path(pack_root), resolved_target, harness=harness, force=force
+    )
     if not dry_run:
         apply_actions(actions)
     return actions
@@ -266,6 +278,8 @@ def report(
         relative = _relative_to_root(action.path, target_root)
         if action.kind == "create":
             print(f"create: {relative}")
+        elif action.kind == "overwrite":
+            print(f"overwrite: {relative}")
         elif action.kind == "merge":
             print(f"merge: {relative}")
             if action.preview:
@@ -277,14 +291,18 @@ def report(
 
     created = sum(1 for action in actions if action.kind == "create")
     merged = sum(1 for action in actions if action.kind == "merge")
+    overwritten = sum(1 for action in actions if action.kind == "overwrite")
     skipped = sum(1 for action in actions if action.kind == "skip")
     if dry_run:
         print(
-            f"Dry run summary: would create {created}, "
-            f"merge {merged}, skip {skipped}"
+            f"Dry run summary: would create {created}, merge {merged}, "
+            f"overwrite {overwritten}, skip {skipped}"
         )
     else:
-        print(f"Created: {created}, Merged: {merged}, Skipped: {skipped}")
+        print(
+            f"Created: {created}, Merged: {merged}, "
+            f"Overwritten: {overwritten}, Skipped: {skipped}"
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -308,6 +326,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Show planned actions without modifying files.",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing destination files with pack sources.",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -316,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
             args.target,
             harness=args.harness,
             dry_run=args.dry_run,
+            force=args.force,
         )
     except InstallError as error:
         print(f"error: {error}", file=sys.stderr)

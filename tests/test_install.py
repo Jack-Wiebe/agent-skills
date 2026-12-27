@@ -363,6 +363,131 @@ class InstallerTestCase(unittest.TestCase):
             [path.name for path in self.target.iterdir()], ["AGENTS.md"]
         )
 
+    def test_force_overwrites_docs_templates_and_skills(self):
+        existing = {
+            "AGENTS.md": (
+                "# Custom\n\n"
+                + install.BEGIN_MARKER
+                + "\nold block\n"
+                + install.END_MARKER
+                + "\n"
+            ),
+            "AGENT_SKILLS.md": "# Old skills\n",
+            "GLOSSARY.md": "# Old glossary\n\n## Project domain terms\n\n- Mine.\n",
+            "templates/TESTING.md": "# Old template\n",
+            ".opencode/skills/demo/SKILL.md": "# Old skill\n",
+        }
+        for relative, text in existing.items():
+            path = self.target / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        notes = self.target / "notes.txt"
+        notes.write_text("keep me", encoding="utf-8")
+
+        actions = install.install_pack(self.pack, self.target, force=True)
+
+        for name in ("AGENTS.md", "AGENT_SKILLS.md", "GLOSSARY.md"):
+            self.assertEqual(
+                (self.target / name).read_bytes(),
+                (self.pack / name).read_bytes(),
+                name,
+            )
+        self.assertEqual(
+            (self.target / "templates" / "TESTING.md").read_bytes(),
+            (self.pack / "templates" / "TESTING.md").read_bytes(),
+        )
+        self.assertEqual(
+            (
+                self.target / ".opencode" / "skills" / "demo" / "SKILL.md"
+            ).read_bytes(),
+            (self.pack / "skills" / "demo" / "SKILL.md").read_bytes(),
+        )
+        self.assertEqual(notes.read_text(encoding="utf-8"), "keep me")
+        self.assertNotIn(
+            install.BEGIN_MARKER,
+            (self.target / "AGENTS.md").read_text(encoding="utf-8"),
+        )
+        by_path = {
+            action.path.relative_to(self.target).as_posix(): action
+            for action in actions
+        }
+        self.assertEqual(by_path["AGENTS.md"].kind, "overwrite")
+        self.assertEqual(by_path["templates/TESTING.md"].kind, "overwrite")
+        self.assertEqual(
+            by_path[".opencode/skills/demo/SKILL.md"].kind, "overwrite"
+        )
+        self.assertEqual(by_path["templates/planning/backlog.md"].kind, "create")
+
+    def test_force_ignores_dangling_marker_and_overwrites(self):
+        agents = self.target / "AGENTS.md"
+        agents.write_text(
+            "# Rules\n\n" + install.BEGIN_MARKER + "\norphan\n",
+            encoding="utf-8",
+        )
+
+        install.install_pack(self.pack, self.target, force=True)
+
+        self.assertEqual(
+            agents.read_bytes(), (self.pack / "AGENTS.md").read_bytes()
+        )
+
+    def test_force_dry_run_reports_overwrites_and_writes_nothing(self):
+        agents = self.target / "AGENTS.md"
+        agents.write_text("# Mine\n", encoding="utf-8")
+        template = self.target / "templates" / "TESTING.md"
+        template.parent.mkdir(parents=True)
+        template.write_text("# Old template\n", encoding="utf-8")
+        before = {
+            path.relative_to(self.target): path.read_bytes()
+            for path in self.target.rglob("*")
+            if path.is_file()
+        }
+
+        result = self.run_cli(
+            "--target", str(self.target), "--force", "--dry-run"
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("overwrite: AGENTS.md", result.stdout)
+        self.assertIn("overwrite: templates/TESTING.md", result.stdout)
+        self.assertIn("Dry run summary:", result.stdout)
+        self.assertIn("overwrite", result.stdout)
+        after = {
+            path.relative_to(self.target): path.read_bytes()
+            for path in self.target.rglob("*")
+            if path.is_file()
+        }
+        self.assertEqual(before, after)
+        self.assertEqual(
+            sorted(path.name for path in self.target.iterdir()),
+            ["AGENTS.md", "templates"],
+        )
+
+    def test_force_cli_overwrites_and_reports_summary(self):
+        agents = self.target / "AGENTS.md"
+        agents.write_text("# Mine\n", encoding="utf-8")
+
+        result = self.run_cli("--target", str(self.target), "--force")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Overwritten: 1", result.stdout)
+        self.assertEqual(
+            agents.read_bytes(), (REPO_ROOT / "AGENTS.md").read_bytes()
+        )
+
+    def test_force_missing_pack_source_fails_preflight_without_writes(self):
+        template = self.target / "templates" / "TESTING.md"
+        template.parent.mkdir(parents=True)
+        template.write_text("# Keep\n", encoding="utf-8")
+        (self.pack / "AGENTS.md").unlink()
+
+        with self.assertRaises(install.InstallError) as context:
+            install.install_pack(self.pack, self.target, force=True)
+
+        self.assertIn("AGENTS.md", str(context.exception))
+        self.assertEqual(template.read_text(encoding="utf-8"), "# Keep\n")
+        self.assertFalse((self.target / "AGENTS.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

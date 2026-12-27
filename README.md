@@ -56,7 +56,8 @@ Options:
 
 - `--target DIR` (required): an existing target project directory.
 - `--harness opencode|copilot|claude`: skills directory to install into; defaults to `opencode`.
-- `--dry-run`: print planned `create` / `merge` / `skip` actions and merged-document previews without writing anything.
+- `--dry-run`: print planned `create` / `merge` / `overwrite` / `skip` actions and merged-document previews without writing anything.
+- `--force`: overwrite every existing destination file (root docs, templates, skill files) with the pack source. This is destructive: it replaces whole files, removes prior sentinel blocks and local edits, and creates no backups. Combine with `--dry-run` to preview.
 
 | `--harness` | Installed skills directory |
 |---|---|
@@ -68,11 +69,11 @@ The installer copies `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, all `templat
 
 Safety rules:
 
-- Existing `AGENTS.md`, `AGENT_SKILLS.md`, or `GLOSSARY.md` are not overwritten. The installer appends a delimited block (`<!-- BEGIN agent-workflow-pack -->` … `<!-- END agent-workflow-pack -->`) after the existing content, preserving the file's line endings. For `GLOSSARY.md`, only the pack's `Workflow terms` section is appended so the target's `Project domain terms` stay intact. Review merged docs after installing, since project-specific rules and pack rules may need reconciling.
-- Existing template and skill files are skipped per-file and left untouched. There is no overwrite or `--force` option.
-- Re-running skips docs that already contain the pack markers and docs identical to the pack source; hand edits inside the managed block are not auto-updated.
-- A dangling or malformed sentinel marker, or a missing pack source file, stops the installer before anything is written.
-- `--dry-run` previews every planned action.
+- By default, existing `AGENTS.md`, `AGENT_SKILLS.md`, or `GLOSSARY.md` are not overwritten. The installer appends a delimited block (`<!-- BEGIN agent-workflow-pack -->` … `<!-- END agent-workflow-pack -->`) after the existing content, preserving the file's line endings. For `GLOSSARY.md`, only the pack's `Workflow terms` section is appended so the target's `Project domain terms` stay intact. Review merged docs after installing, since project-specific rules and pack rules may need reconciling.
+- By default, existing template and skill files are skipped per-file and left untouched. With `--force`, every existing destination is replaced by the pack source (whole file, no backups); missing files are created normally.
+- Re-running without `--force` skips docs that already contain the pack markers and docs identical to the pack source; hand edits inside the managed block are not auto-updated. With `--force`, docs with existing, dangling, or malformed markers are overwritten.
+- Without `--force`, a dangling or malformed sentinel marker, or a missing pack source file, stops the installer before anything is written. Missing sources and invalid targets still fail preflight with `--force`.
+- `--dry-run` previews every planned action (`create`, `merge`, `overwrite`, or `skip`).
 
 After installing, restart or start a new session in opencode (or reload skills in your harness) and verify a skill ID loads. See [`TESTING.md`](TESTING.md) for the smoke checklist.
 
