@@ -2,7 +2,7 @@
 
 The project workflow skills are self-contained and do not require a plugin. Install them into your harness's project skills directory (see the pack README for opencode, Copilot CLI, and Claude Code paths). Use `/workflow` as the entrypoint for project work; load a skill with your harness's mechanism (for example `@skill-id` in opencode or `/skill-name` where slash-command skills are supported). Read [`AGENTS.md`](AGENTS.md) for approval, planning, tracking, testing, Git, and database limits, and [`GLOSSARY.md`](GLOSSARY.md) for workflow vocabulary.
 
-Skills may be loaded automatically when their description matches your request; loading a skill is not approval for its work.
+Skills may be loaded automatically when their description matches your request, except manual-only skills; loading a skill is not approval for its work.
 
 | Skill | Use it for |
 |---|---|
@@ -14,6 +14,9 @@ Skills may be loaded automatically when their description matches your request; 
 | `/testing` | Assess test infrastructure and propose task-specific tests, seams, and setup. |
 | `/pre-commit-review` | Read-only review of all worktree changes against `HEAD`, with a suggested commit message. |
 | `/pr-review` | Read-only incoming-PR readiness review against approved criteria and evidence. |
+| `/setup-help` | Manual-only guided setup walkthrough: one current step plus up to 8 remaining headline items; invoke explicitly by name (never auto-invoked). |
+
+Manual-only skills set `disable-model-invocation: true` in `SKILL.md` frontmatter. The supported harnesses hide them from automatic model invocation and load them only when explicitly requested by name; `/setup-help` is manual-only.
 
 These are project workflows, not a catalog of every installed plugin. To check availability, use your harness's skill list or commands (for example Copilot CLI `/skills list` or `copilot skill list`; Claude Code `/skills`; opencode's skill picker or `@skill-id` mention). Skill availability and plugin names vary across machines.
 

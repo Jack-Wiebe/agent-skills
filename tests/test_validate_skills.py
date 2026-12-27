@@ -133,6 +133,32 @@ class ValidatorTestCase(unittest.TestCase):
         )
         self.assert_invalid("not listed in README.md")
 
+    def test_disable_model_invocation_true_passes(self):
+        (self.root / "skills" / "demo" / "SKILL.md").write_text(
+            "---\nname: demo\ndescription: Demo skill.\n"
+            "disable-model-invocation: true\n---\n\n# Demo\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(validate_skills.validate_pack(self.root), [])
+
+    def test_disable_model_invocation_false_passes(self):
+        (self.root / "skills" / "demo" / "SKILL.md").write_text(
+            "---\nname: demo\ndescription: Demo skill.\n"
+            "disable-model-invocation: false\n---\n\n# Demo\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(validate_skills.validate_pack(self.root), [])
+
+    def test_invalid_disable_model_invocation_reports_error(self):
+        (self.root / "skills" / "demo" / "SKILL.md").write_text(
+            "---\nname: demo\ndescription: Demo skill.\n"
+            "disable-model-invocation: sometimes\n---\n\n# Demo\n",
+            encoding="utf-8",
+        )
+        self.assert_invalid(
+            "frontmatter field 'disable-model-invocation' must be true or false"
+        )
+
     def test_real_repository_passes(self):
         self.assertEqual(validate_skills.validate_pack(REPO_ROOT), [])
 

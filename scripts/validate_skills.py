@@ -6,6 +6,7 @@ Checks:
 - YAML frontmatter name/description fields
 - lowercase-kebab names matching folder names
 - description length (<= 1024 characters)
+- optional disable-model-invocation is true/false
 - duplicate skill names (case-insensitive)
 - internal relative Markdown links resolve
 - every skills/* folder is listed in AGENT_SKILLS.md and README.md
@@ -186,6 +187,15 @@ def validate_pack(root: Path) -> list[str]:
                 f"{_rel(skill_md, root)}: description exceeds "
                 f"{MAX_DESCRIPTION_LENGTH} characters ({len(description)})"
             )
+
+        manual_invocation = fields.get("disable-model-invocation")
+        if manual_invocation is not None:
+            normalized = manual_invocation.strip().lower()
+            if normalized not in {"true", "false"}:
+                errors.append(
+                    f"{_rel(skill_md, root)}: frontmatter field "
+                    f"'disable-model-invocation' must be true or false"
+                )
 
     errors.extend(_check_internal_links(root))
 

@@ -94,7 +94,7 @@ class InstallerTestCase(unittest.TestCase):
             for path in (REPO_ROOT / "skills").iterdir()
             if path.is_dir()
         )
-        self.assertEqual(len(expected_skills), 8)
+        self.assertEqual(len(expected_skills), 9)
         for skill in expected_skills:
             self.assertTrue(
                 (self.target / ".opencode" / "skills" / skill / "SKILL.md").is_file(),
