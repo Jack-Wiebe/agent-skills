@@ -5,6 +5,7 @@ This project requires testing for every feature, bug, and chore. Every approved 
 ## Automated checks
 
 - Code changes add or extend automated tests and are implemented in small red-green TDD slices.
+- Code changes run the project's configured formatting/lint, type-checking, static-analysis, security/secret-scanning, and dependency/vulnerability checks; include statuses/evidence in handoff. If a tool is not configured, note that gap instead of claiming it passed.
 - Docs/config-only changes use deterministic checks where available (validator, static checks, link checks). Do not contrive assertions for prose.
 - If no executable or automated check is possible, the plan and handoff state why and name the concrete check or verification that replaces it.
 
@@ -13,7 +14,9 @@ Commands for this project:
 ```sh
 # Example project-specific commands — replace with this project's commands
 # <test command>
-# <lint or static-analysis command>
+# <format/lint command>
+# <type-check or static-analysis command>
+# <security/dependency scan command>
 # <build command>
 ```
 

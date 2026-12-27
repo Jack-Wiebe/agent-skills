@@ -35,12 +35,13 @@ Use `/workflow` as the default entrypoint for project work. Use a skill's ID wit
    - Write a Checkpoint at the end of a work session or before parking: what is done, current state, checks/tests run, next action, and open decisions. A new session starts by reading the active Task entry and its latest Checkpoint.
 4. **Build.** Work sequentially by default. Parallel implementation is allowed only in worktrees or branches the user prepared. Every feature, bug, and chore includes testing: every plan states a test approach, and implementation follows it.
    - Code changes add or extend automated tests in small red-green TDD slices.
+   - Code changes run the repository's configured static-analysis checks (formatting/lint, type checking, security/secrets, dependency/vulnerability) and supply the results/statuses as handoff evidence; if tools are not configured, note that gap instead of claiming they passed. Reviews inspect existing evidence read-only and never execute static-analysis tools.
    - Docs/config-only changes use deterministic checks where available (validator, static checks, link checks) plus the manual smoke checklist; do not contrive assertions for prose.
    - If no executable or automated check is possible, state why and name the concrete check or verification that replaces it.
    - Update a useful root `TESTING.md` when the approved work changes testing guidance or setup.
    - For multi-session tasks, adapt Phases, Tasks, Slices, and Dependencies in the local Markdown tracker; do not assume an issue tracker or create separate issue files.
 5. **Review and hand off.** Run the required checks and review all worktree changes against `HEAD`, including staged, unstaged, and untracked files. Reviewers report findings and do not edit. Confirmed secrets, unmet acceptance criteria, and failing required checks block handoff. Always provide:
-   - test results;
+   - test results and, for code changes, configured static-analysis statuses/evidence;
    - a manual smoke-test checklist with concrete actions or commands and expected results for every feature, bug, or chore;
    - a suggested commit message in Conventional Commits style (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`; imperative summary; optional short body noting tests and smoke status), presented in this format: an opening `---` horizontal rule, a blockquote banner with heading `> ## 📋 Suggested commit message` and a nested fenced `text` block inside the same blockquote (every commit-message line prefixed with `>`), then a closing `---` horizontal rule. The blockquote contains only the heading and the nested fence, and the fence contains only the commit message; do not add a separate “Copy…” line. The entire suggested commit message must contain no double quote (`"`) characters; use single quotes (`'...'`) when quoting, or backticks where appropriate.
    The user runs manual smoke tests and handles Git.
