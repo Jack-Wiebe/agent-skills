@@ -55,7 +55,7 @@ def make_pack(root: Path) -> Path:
 class InstallerTestCase(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self.tmp = Path(self._tmp.name)
+        self.tmp = Path(self._tmp.name).resolve()
         self.pack = make_pack(self.tmp / "pack")
         self.target = self.tmp / "target"
         self.target.mkdir()
