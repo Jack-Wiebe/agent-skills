@@ -43,3 +43,11 @@ Completed tasks are recorded here only after the user confirms completion.
 - **Outcome:** Strengthened the question-tool rules in `AGENTS.md` so selecting `"Dig deeper (pros/cons)"` requires visible Markdown pros/cons covering every presented option before re-displaying the identical question picker (same questions/options/order/labels including Dig deeper), never only hidden reasoning, with separate messages if the harness requires. Updated `TESTING.md` smoke row 11 to verify this and repeat 2–3 times.
 - **Verification:** `python3 -m unittest discover -s tests -v` (40 tests OK); `python3 scripts/validate_skills.py` (8 skills passed); `git diff --check` clean. User confirmed the Dig deeper fix looked good. No code/skills/templates/installer changes.
 - **Follow-ups:** None queued.
+
+### Task: Commit-message presentation and single-quote rule
+
+- **Classification:** feature
+- **Completed:** 2026-12-27
+- **Outcome:** Required suggested commit messages to appear under the `### Suggested commit message` heading in a standalone fenced `text` code block with no double quote characters (single quotes or backticks instead). Updated `AGENTS.md` handoff and `/pre-commit-review` rules, `skills/pre-commit-review/SKILL.md`, and `TESTING.md` row 14 for dirty and clean worktrees.
+- **Verification:** `python3 -m unittest discover -s tests -v` (40 tests OK); `python3 scripts/validate_skills.py` (8 skills passed); `git diff --check` clean; pre-commit review reported no findings; user confirmed manual smoke tests passed. No scripts/templates/installer/CI changes.
+- **Follow-ups:** None queued.
