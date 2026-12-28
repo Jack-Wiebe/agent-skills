@@ -6,11 +6,12 @@ Skills may be loaded automatically when their description matches your request, 
 
 | Skill | Use it for |
 |---|---|
-| `/workflow` | Route app and developer-tool requests to discovery or a feature, bug, or chore path. |
+| `/workflow` | Route app and developer-tool requests to discovery or a feature, bug, chore, or refactor path. |
 | `/discovery` | Read-only project-health assessment or future-facing ideation ("ideate", "grill an idea", "assess", "what should improve"). |
 | `/feature` | Plan and build a behavior change or new capability. |
 | `/bug` | Diagnose and fix any defect, with a regression test. |
-| `/chore` | Make a behavior-preserving maintenance change. |
+| `/chore` | Make a small, local behavior-preserving maintenance change. |
+| `/refactor` | Plan and carry out a large, cross-cutting behavior-preserving refactor with impact map, baseline tests, verified slices, checkpoints, and rollback notes for high-risk or irreversible slices. |
 | `/testing` | Assess test infrastructure and propose task-specific tests, seams, and setup. |
 | `/pre-commit-review` | Read-only review of all worktree changes against `HEAD`, with a suggested commit message. |
 | `/pr-review` | Read-only incoming-PR readiness review against approved criteria and evidence. |

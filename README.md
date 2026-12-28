@@ -5,7 +5,7 @@ A portable, human-approved workflow pack for AI coding agents. This pack is **op
 - [`AGENTS.md`](AGENTS.md) — always-loaded rules for approval, planning, tracking, testing, review, handoff, hard Git/database limits, and the interactive question default.
 - [`AGENT_SKILLS.md`](AGENT_SKILLS.md) — skill index and optional installed-only helpers.
 - [`GLOSSARY.md`](GLOSSARY.md) — workflow vocabulary (Backlog, Phase, Task, Plan, Slice, Dependency, Checkpoint, session todos) plus a project-domain section.
-- `skills/` — ten self-contained skills: `/workflow`, `/discovery`, `/feature`, `/bug`, `/chore`, `/testing`, `/pre-commit-review`, `/pr-review`, and manual-only `/setup-help` and `/audit-decisions`.
+- `skills/` — eleven self-contained skills: `/workflow`, `/discovery`, `/feature`, `/bug`, `/chore`, `/refactor`, `/testing`, `/pre-commit-review`, `/pr-review`, and manual-only `/setup-help` and `/audit-decisions`.
 - `templates/` — optional starters for target projects: `planning/{backlog,in-progress,completed}.md`, `TESTING.md`, and `docs/adr/0000-template.md`.
 
 This repository also keeps its own tracker in `planning/`, its installer/validator and tests in `scripts/` and `tests/`, and its testing guide in [`TESTING.md`](TESTING.md). Those are maintenance tooling for this pack; target projects receive the starter files from `templates/`.
@@ -27,7 +27,7 @@ All three harnesses follow the Agent Skills pattern: a skill folder contains `SK
 
 ### Names and precedence notes
 
-Skill names are intentionally kept short (`bug`, `feature`, `chore`, `testing`, `discovery`, `workflow`, `pre-commit-review`, `pr-review`, `setup-help`, `audit-decisions`). Generic names can collide with personal, plugin, or bundled skills:
+Skill names are intentionally kept short (`bug`, `feature`, `chore`, `refactor`, `testing`, `discovery`, `workflow`, `pre-commit-review`, `pr-review`, `setup-help`, `audit-decisions`). Generic names can collide with personal, plugin, or bundled skills:
 
 - **opencode:** IDs are path-derived and case-sensitive. Later/higher-precedence sources win: project `.opencode/skills/` overrides `.claude/skills/`, `.agents/skills/`, and global sources; explicit `skills` entries in config are highest priority. Avoid duplicate IDs unless you intend to override.
 - **Copilot CLI:** folder names must be lowercase with hyphens and match frontmatter `name`; check `/skills get <name>` to see which location supplied a skill.
@@ -66,7 +66,7 @@ Options:
 | `copilot` | `.github/skills/` |
 | `claude` | `.claude/skills/` |
 
-The installer copies `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, all `templates/**` files, and the ten skill folders into the chosen harness directory. It never copies this repository's `planning/` tracker and never creates or modifies `opencode.json`.
+The installer copies `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, all `templates/**` files, and the eleven skill folders into the chosen harness directory. It never copies this repository's `planning/` tracker and never creates or modifies `opencode.json`.
 
 Safety rules:
 

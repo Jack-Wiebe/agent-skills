@@ -1,6 +1,6 @@
 ---
 name: workflow
-description: Route app and developer-tool work through the approved discovery, feature, bug, chore, testing, and review workflows. Use when the user asks to change, fix, clean up, improve, or evaluate a project, asks what to do next, or describes a concrete change without naming a workflow skill; loading is not approval.
+description: Route app and developer-tool work through the approved discovery, feature, bug, chore, refactor, testing, and review workflows. Use when the user asks to change, fix, clean up, improve, or evaluate a project, asks what to do next, or describes a concrete change without naming a workflow skill; loading is not approval.
 ---
 
 # Workflow router
@@ -12,8 +12,10 @@ Follow root `AGENTS.md` and read `GLOSSARY.md` when present. Classify the reques
 3. For a concrete change, classify it:
    - Behavior added or changed: `/feature`.
    - Defect or incorrect behavior: `/bug`.
-   - Behavior-preserving maintenance: `/chore`.
-4. If the distinction is unclear and changes classification, ask a focused question using the question picker.
+   - Behavior-preserving maintenance:
+     - Small or local changes: `/chore`.
+     - Large or cross-cutting changes (public interfaces, data shapes, build/dependency structure, many modules or files): `/refactor`.
+4. If the distinction is unclear and changes classification (including chore vs refactor), ask a focused question using the question picker.
 5. Recommend the matching skill and ask before loading or invoking it, using the question picker with the recommended option first and the required Dig deeper option. If the user approves, load that skill through the harness's skill mechanism; if they decline, continue the same workflow here without repeating the declined recommendation.
 6. Once the path is clear, follow the approval, planning, tracker, implementation, testing, review, and handoff rules in `AGENTS.md`. A direct invocation of `/workflow` does not waive those gates, and loading the next skill does not waive plan approval.
 
