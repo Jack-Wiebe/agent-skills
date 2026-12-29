@@ -4,6 +4,22 @@ Completed tasks are recorded here only after the user confirms completion.
 
 ## Standalone tasks
 
+### Task: Harden cross-session stage handoffs
+
+- **Classification:** feature
+- **Completed:** 2026-12-29
+- **Outcome:** Hardened the single handoff for fresh-session stage resume and added task-specific Manual smoke checklists. Added cold-start resume, cross-session approval, worktree baseline/drift, reading order, Checkpoint in-flight fields, standalone Decisions record, self-contained stage handoffs, and fixed-base Review diff across `AGENTS.md`, `GLOSSARY.md`, `README.md`, handoff template, stage skills, and testing guidance. Added `## Manual smoke checklist` authored by Dev, verified by Testing, finalized/stored/printed by Review in chat, with smoke rows 23–33 and updated target guidance. Setup completed the previous Task and promoted this one before folding in the smoke-checklist Plan addendum; Review Round 1 and Round 2 recorded ready.
+- **Verification:** `python3 scripts/validate_skills.py` (11 skills passed); `python3 -m unittest discover -s tests -v` (43 tests OK); `git diff --check` clean; required-field and stale-wording checks clean; installer dry-run → 20 creates, no writes; docs/template/instruction-only no-integration/E2E exemption recorded and Testing rerun passed; user confirmed all manual smoke checklist items passed and completion. No configured lint/type/security/dependency tools present.
+- **Follow-ups:** None queued; two non-blocking Review consistency notes remain (`TESTING.md` row 29 template assertion wording; `AGENTS.md` missing-checklist blocking wording).
+
+### Task: Staged handoffs and Plan/Build gates
+
+- **Classification:** feature
+- **Completed:** 2026-12-29
+- **Outcome:** Replaced automatic lifecycle progression with four user-gated stages (Discover, Dev, Testing, Review), Plan/Build mode gates, and one active handoff at `planning/handoff.md` with a control block and stage-owned areas. Updated `GLOSSARY.md`, `AGENTS.md`, affected skills, planning templates, `README.md` Mermaid overview, `AGENT_SKILLS.md`, and testing guidance; discovery persists only an approved direction in the backlog, and Review verifies the handoff chain and reruns static analysis without source/Git edits.
+- **Verification:** `python3 scripts/validate_skills.py` (11 skills passed); `python3 -m unittest discover -s tests -v` (43 tests OK); `git diff --check` clean; stale-wording and installer dry-run checks passed; user confirmed manual smoke and completion. No configured lint/type/security/dependency tools present; Mermaid rendering remains manual.
+- **Follow-ups:** None queued; cross-session handoff hardening is the next active Task.
+
 ### Task: Required testing stage and commit-review rename
 
 - **Classification:** feature

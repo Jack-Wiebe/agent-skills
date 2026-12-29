@@ -1,6 +1,6 @@
 # Task handoff: [Task title]
 
-This is the single active Task record for the handoff workflow. Read the control block and only the stage areas needed for the current work; Review reads the full file. Keep each stage's **Handoff to next stage** concise and record commands with short results, not raw logs.
+This is the single active Task record for the handoff workflow. On a fresh session, read the control block, the active stage section, and the named inputs in the control block's reading order; the handoff and referenced files are the sole authority, never prior chat. Verify the worktree baseline and report missing inputs or drift before acting. Review reads the full file. Keep each stage's **Handoff to next stage** self-contained and concise: exact paths, criterion references, commands with short results, and known limits. Never cite prior conversation or "as discussed".
 
 ## Control
 
@@ -8,13 +8,35 @@ This is the single active Task record for the handoff workflow. Read the control
 - **Phase:** [Phase name, or "None (standalone task)"]
 - **Status:** [Plan pending | Plan approved | In Dev | In Testing | In Review | Awaiting user confirmation]
 - **Current stage:** [Discover | Dev | Testing | Review]
-- **Approval needed:** [The next write or stage transition awaiting user permission]
+- **Approval state:** [What has been approved so far; prior-session approvals are history only and do not authorize a write in a new session]
+- **Approval pending:** [The next write or stage transition awaiting user permission]
+- **Next permitted action:** [What is allowed now under current-session approval, or read-only readiness report plus ask]
+- **Reading order:** [For the active stage: control block → stage inputs in order; Review reads the full handoff]
+- **Worktree baseline:**
+  - Branch: [branch name]
+  - Task base commit: [fixed commit the Task started from; unchanged through the Task]
+  - Handoff HEAD: [HEAD recorded with this handoff]
+  - Expected worktree: [clean, or tracked modified/untracked paths]
 - **Latest checkpoint:**
   - Done: [completed work]
   - Current state: [what is in flight]
+  - In-flight work: [none, or files/partial slice and unverified edits when pausing mid-stage]
+  - Last verified: [nothing, or last check known to pass and what it covered]
   - Checks/tests run: [commands and short results]
   - Next action: [next concrete step]
   - Open decisions: [none, or list]
+
+## Decisions
+
+_None yet. Add one line only when a choice is made or reversed; keep settled entries to one line. Fresh sessions and `/audit-decisions` read this record._
+
+- Format: [decision] — **Why:** [reason]; **Alternative:** [key alternative]; **Stage/round:** [stage or review round]; **Status:** [settled | revisit]
+
+## Manual smoke checklist
+
+_Dev authors the initial task-specific items; Testing verifies and updates them; Review finalizes the final list, stores it when recording the round, and prints it in chat after review. Use concrete actions or commands and expected results; do not merely point to project-wide `TESTING.md` rows. If there is no manual surface, name the deterministic check instead._
+
+- [ ] [Action or command] → [expected result]
 
 ## Discover
 
@@ -24,7 +46,7 @@ This is the single active Task record for the handoff workflow. Read the control
 
 ### Handoff to Dev
 
-- [Concise approved direction carried from the backlog idea, or "None; concrete Task started without discovery"]
+- [Self-contained approved direction carried from the backlog idea: constraints, exact paths if known, and why it matters; or "None; concrete Task started without discovery"]
 
 ## Dev
 
@@ -58,7 +80,7 @@ This is the single active Task record for the handoff workflow. Read the control
 
 ### Handoff to Testing
 
-- [Changes to verify, criteria to exercise, commands, and any known limits]
+- [Self-contained packet for a fresh session: exact paths changed, criterion references, commands with short results, and any known limits]
 
 ## Testing
 
@@ -75,7 +97,7 @@ This is the single active Task record for the handoff workflow. Read the control
 
 ### Handoff to Review
 
-- [Testing evidence, known limits, and anything Review must check]
+- [Self-contained packet for a fresh session: evidence paths, exact commands/results, known limits, and anything Review must check]
 
 ## Review
 

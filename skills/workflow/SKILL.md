@@ -7,6 +7,8 @@ description: Route app and developer-tool work through the user-gated Discover, 
 
 Follow root `AGENTS.md` and read `GLOSSARY.md` when present. Classify the request before choosing a stage. Loading this skill is not approval for any work, and this router never loads a successor on its own.
 
+On a fresh session with an active `planning/handoff.md`, read only its control block first; never rely on prior chat. A plain continuation request asks before resuming the recorded stage; direct invocation of a stage skill is stage-entry consent in the current session. Recorded approvals are history only, so every write still needs current-session approval and the user's mode switch.
+
 1. For open-ended assessment, ideation, or "where to go next", recommend **Discover** (`/discovery`). Ask before loading it. Discover assesses in Plan mode and only records an approved direction in the backlog through a later Build-mode step.
 2. For an incoming PR readiness review, recommend `/pr-review`. For a review of current worktree changes before commit, recommend **Review** (`/commit-review`). Ask before loading either unless the user directly requested it.
 3. For a concrete change, enter **Dev** and classify it:

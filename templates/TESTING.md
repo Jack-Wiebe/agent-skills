@@ -23,7 +23,7 @@ Commands for this project:
 
 ## Manual smoke-test checklist
 
-Provide one after every feature, bug, chore, or refactor. Each item should name a concrete user action or command, the expected result, and whether it passed.
+Provide one after every feature, bug, chore, or refactor. Each item should name a concrete user action or command, the expected result, and whether it passed. When the change touches the workflow or tracker, include a fresh-session resume check: the handoff alone is the authority, missing inputs or worktree baseline drift stop and ask, recorded approvals do not authorize new writes, and the Decisions record plus `/audit-decisions` work without prior chat. Task-specific manual smoke items belong in the handoff's `## Manual smoke checklist`: Dev authors them, Testing verifies them, and Review finalizes and prints them in chat; project-wide rows in this file remain the reference pool.
 
 | # | Action or command | Expected result | Result |
 |---|---|---|---|
