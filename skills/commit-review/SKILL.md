@@ -1,14 +1,15 @@
 ---
-name: pre-commit-review
-description: Perform a read-only review of all current worktree changes against HEAD before commit and always suggest a Conventional Commits message. Use when the user requests a pre-commit or working-tree review, or asks whether changes are ready to commit; report only and never mutate files or Git.
+name: commit-review
+description: Perform a read-only review of all current worktree changes against HEAD before commit and always suggest a Conventional Commits message. Use when the user requests a commit review or working-tree review, or asks whether changes are ready to commit; report only and never mutate files or Git.
 ---
 
-# Pre-commit review
+# Commit review
 
 Review the full worktree against `HEAD`, including staged, unstaged, and untracked files. Follow the hard limits in `AGENTS.md`: use only read-only Git commands and never edit files or perform Git mutations.
 
 - Use `git diff HEAD` for tracked changes and `git status --short` to identify untracked files; read untracked files as part of the review.
 - Inspect relevant surrounding code, then compare the changes with the approved plan and acceptance criteria, including required testing evidence and the manual smoke-test checklist.
+- **Testing-stage evidence (required):** verify that the `/testing` stage passed for this task: integration and E2E tests were added or updated (or a documented exemption exists for docs/config-only or no-integration/E2E-surface changes), and the full test suite was run with recorded commands/results. Missing required testing evidence is a gap/blocker and blocks handoff; do not substitute assumptions for evidence.
 - **Static analysis (discovery-first + core categories):** inspect repository configs, manifests, CI, and docs for configured formatting/lint, type-checking, static-analysis, security/secret-scanning, and dependency/vulnerability tools and commands. Also review the core categories: formatting/lint, type checking, security/secrets, and dependency/vulnerability. Do **not** execute static-analysis tools or modify files; inspect existing evidence only (CI output, handoff, test/static-analysis logs).
 - **Statuses and blocking:** a failing configured check or confirmed static-analysis issue blocks handoff. A configured check with no evidence is `not run` or `unverified`: treat it as a gap that blocks readiness when the approved plan or `TESTING.md` requires it; otherwise note it as unverified. Report unconfigured core categories as recommendations, not blockers.
 - **Compact static-analysis evidence summary:** include a short section with one compact line per relevant configured tool/core category (or a concise grouped line) showing status (`passed`, `failed`, `not configured`, `not run`, `unverified`) and command/config reference only—no raw tool logs. Put detailed findings in the normal findings list with severity and file/command references.

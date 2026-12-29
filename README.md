@@ -5,7 +5,7 @@ A portable, human-approved workflow pack for AI coding agents. This pack is **op
 - [`AGENTS.md`](AGENTS.md) — always-loaded rules for approval, planning, tracking, testing, review, handoff, hard Git/database limits, and the interactive question default.
 - [`AGENT_SKILLS.md`](AGENT_SKILLS.md) — skill index and optional installed-only helpers.
 - [`GLOSSARY.md`](GLOSSARY.md) — workflow vocabulary (Backlog, Phase, Task, Plan, Slice, Dependency, Checkpoint, session todos) plus a project-domain section.
-- `skills/` — eleven self-contained skills: `/workflow`, `/discovery`, `/feature`, `/bug`, `/chore`, `/refactor`, `/testing`, `/pre-commit-review`, `/pr-review`, and manual-only `/setup-help` and `/audit-decisions`.
+- `skills/` — eleven self-contained skills: `/workflow`, `/discovery`, `/feature`, `/bug`, `/chore`, `/refactor`, `/testing`, `/commit-review`, `/pr-review`, and manual-only `/setup-help` and `/audit-decisions`.
 - `templates/` — optional starters for target projects: `planning/{backlog,in-progress,completed}.md`, `TESTING.md`, and `docs/adr/0000-template.md`.
 
 This repository also keeps its own tracker in `planning/`, its installer/validator and tests in `scripts/` and `tests/`, and its testing guide in [`TESTING.md`](TESTING.md). Those are maintenance tooling for this pack; target projects receive the starter files from `templates/`.
@@ -14,7 +14,7 @@ This repository also keeps its own tracker in `planning/`, its installer/validat
 
 All three harnesses follow the Agent Skills pattern: a skill folder contains `SKILL.md` with YAML frontmatter (`name`, `description`, plus optional fields such as `disable-model-invocation`) and a Markdown body. At session startup or before model steps, the harness advertises the skill IDs/names and **descriptions**; the body loads only when the skill is chosen (by the model based on the description or by explicit user invocation).
 
-- Descriptions in this pack contain concrete trigger phrases (for example, "ideate", "grill an idea", "fix this bug", "pre-commit review"). That is what lets a harness infer a route such as "let's ideate" → `discovery`.
+- Descriptions in this pack contain concrete trigger phrases (for example, "ideate", "grill an idea", "fix this bug", "commit review"). That is what lets a harness infer a route such as "let's ideate" → `discovery`.
 - **Loading a skill is not approval for its work.** Every skill body still requires the plan/interview/approval gates from `AGENTS.md`.
 - **Manual-only skills** such as `/setup-help` and `/audit-decisions` set `disable-model-invocation: true` in `SKILL.md`; the harnesses hide them from automatic model invocation and load them only when explicitly requested by name.
 - Inference is model judgment, not deterministic routing. For a guaranteed route, mention the skill explicitly (`@skill-id` in opencode; `/skill-name` where the harness maps skills to slash commands).
@@ -27,7 +27,7 @@ All three harnesses follow the Agent Skills pattern: a skill folder contains `SK
 
 ### Names and precedence notes
 
-Skill names are intentionally kept short (`bug`, `feature`, `chore`, `refactor`, `testing`, `discovery`, `workflow`, `pre-commit-review`, `pr-review`, `setup-help`, `audit-decisions`). Generic names can collide with personal, plugin, or bundled skills:
+Skill names are intentionally kept short (`bug`, `feature`, `chore`, `refactor`, `testing`, `discovery`, `workflow`, `commit-review`, `pr-review`, `setup-help`, `audit-decisions`). Generic names can collide with personal, plugin, or bundled skills:
 
 - **opencode:** IDs are path-derived and case-sensitive. Later/higher-precedence sources win: project `.opencode/skills/` overrides `.claude/skills/`, `.agents/skills/`, and global sources; explicit `skills` entries in config are highest priority. Avoid duplicate IDs unless you intend to override.
 - **Copilot CLI:** folder names must be lowercase with hyphens and match frontmatter `name`; check `/skills get <name>` to see which location supplied a skill.
@@ -111,9 +111,10 @@ gh skill install Jack-Wiebe/agent-skills --agent claude-code --scope project --a
 
 Once installed in a target project, start with the harness skill mechanism (in opencode, `@workflow` after a new session, or simply ask for project work and let inference route; in Copilot CLI/Claude Code, `/workflow`). The normal flow is:
 
-1. `workflow` routes to `discovery` for open-ended ideation/assessment, or to `feature`/`bug`/`chore` for concrete work.
-2. The chosen skill applies the interview, plan approval, testing, tracking, and review rules from `AGENTS.md`.
-3. Before handoff, run the automated checks, provide a manual smoke-test checklist, and include a suggested Conventional Commits message; `/pre-commit-review` does this read-only for worktree changes.
+1. `workflow` routes to `discovery` for open-ended ideation/assessment, or to `feature`/`bug`/`chore`/`refactor` for concrete work.
+2. The chosen skill applies the interview, plan approval, red-green TDD, tracking, and handoff rules from `AGENTS.md`.
+3. After implementation, the required `testing` stage writes/updates integration and E2E tests (or documents an exemption for docs/config-only or no-integration/E2E-surface changes), runs the full test suite, and loops failures back to the originating skill; green evidence passes to `commit-review`.
+4. Before handoff, `/commit-review` performs the read-only worktree review (testing-stage and static-analysis evidence plus a suggested Conventional Commits message), and you run the manual smoke-test checklist; `/pr-review` handles incoming PR readiness reviews.
 
 The workflow skills do not perform Git mutations or database migrations. The user retains control of plan approval, manual smoke tests, and commits.
 

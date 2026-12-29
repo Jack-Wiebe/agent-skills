@@ -4,7 +4,8 @@ This project requires testing for every feature, bug, and chore. Every approved 
 
 ## Automated checks
 
-- Code changes add or extend automated tests and are implemented in small red-green TDD slices.
+- Code changes add or extend unit tests in small red-green TDD slices during implementation.
+- After implementation, the required testing stage adds or updates integration and E2E tests for code/runtime changes. Docs/config-only changes or changes with no integration/E2E surface record an explicit exemption and use deterministic checks plus the manual smoke checklist. Run the full automated test suite and record exact commands/results; failures return to the implementation workflow for fixes before review.
 - Code changes run the project's configured formatting/lint, type-checking, static-analysis, security/secret-scanning, and dependency/vulnerability checks; include statuses/evidence in handoff. If a tool is not configured, note that gap instead of claiming it passed.
 - Docs/config-only changes use deterministic checks where available (validator, static checks, link checks). Do not contrive assertions for prose.
 - If no executable or automated check is possible, the plan and handoff state why and name the concrete check or verification that replaces it.

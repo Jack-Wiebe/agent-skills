@@ -59,3 +59,35 @@ Completed tasks are recorded here only after the user confirms completion.
 - **Outcome:** Added `skills/audit-decisions/SKILL.md` (`disable-model-invocation: true` only) for read-only post-feature/discovery decision audits: gathers conversation plus read-only tracker/ADR/glossary/diff context, audits important decisions, assigns 0–100% confidence with explicit unsure judgment, reports only uncertain decisions with decision/confidence/why unsure/alternatives/revisit step, and includes a copyable `## Decision audit handoff` section. Read-only by default; may offer an explicit-approval handoff file save. Updated `AGENT_SKILLS.md`, `README.md` (ten skills/manual-only notes/counts), `TESTING.md` (counts and smoke rows), and `tests/test_install.py` expected skill count to 10; parked `setup-help` in `planning/backlog.md` with checkpoint.
 - **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (10 skills passed); `git diff --check` clean; user confirmed manual smoke test passed. No installer/validator logic, templates, CI, other skills, `AGENTS.md`, or `opencode.json` changes.
 - **Follow-ups:** `setup-help` remains parked in backlog awaiting its manual smoke validation.
+
+### Task: Refactor workflow skill
+
+- **Classification:** feature
+- **Completed:** 2026-12-28
+- **Outcome:** Added model-routable `skills/refactor/SKILL.md` for large, high-blast-radius, strictly behavior-preserving refactors: reclassifies behavior changes to `/feature` and small/local work to `/chore`; requires impact/dependency map, unchanged-behavior invariants, baseline characterization tests, ordered verified slices/checkpoints, extra-careful review, and static-analysis/test/smoke handoff evidence, with rollback/recovery notes only for high-risk or irreversible slices. Updated chore/workflow boundaries and routing, AGENTS classifications, AGENT_SKILLS/README/TESTING counts and smoke rows (11 skills: 9 model-invocable + 2 manual-only), and installer expected skill count. Resolved audit-decisions refinements (boundary criteria, full safeguards, model-routable routing retained, conditional rollback notes).
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (11 skills passed); `git diff --check` clean; user confirmed refactor task/smoke complete. No scripts/templates/CI/GLOSSARY/opencode.json changes.
+- **Follow-ups:** None queued.
+
+### Task: Manual-only setup-help skill
+
+- **Classification:** feature
+- **Completed:** 2026-12-28
+- **Outcome:** Added `skills/setup-help/SKILL.md` (`disable-model-invocation: true` only) with one-step-at-a-time Current step/`----`/Still remaining format (max 8 headline items), canonical checklist audit, and read-only guide-only boundary. Extended `scripts/validate_skills.py` to validate optional `disable-model-invocation` as `true`/`false`, added validator unit tests, and wired indexes/docs/counts/smoke rows and installer expected skill count.
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (11 skills passed); `git diff --check` clean at handoff; user confirmed manual smoke checks passed (explicit invocation, format/progression, manual-only non-invocation, read-only behavior).
+- **Follow-ups:** None queued.
+
+### Task: Colored blockquote banner for suggested commit messages
+
+- **Classification:** feature
+- **Completed:** 2026-12-28
+- **Outcome:** Required suggested commit messages between opening/closing `---` rules as a `> ## 📋 Suggested commit message` blockquote banner with a nested blockquoted fenced `text` block containing only the commit message and no double quote characters. Updated `AGENTS.md` handoff and `/pre-commit-review` rules, `skills/pre-commit-review/SKILL.md`, and `TESTING.md` smoke rows.
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (11 skills passed); `git diff --check` clean at handoff; user confirmed manual smoke checks passed (banner/boundaries/nested fence/clean copy/no double quotes on dirty and clean worktrees).
+- **Follow-ups:** None queued.
+
+### Task: Static-analysis rules for reviews
+
+- **Classification:** feature
+- **Completed:** 2026-12-28
+- **Outcome:** Added discovery-first + core-category static-analysis rules to `skills/pre-commit-review/SKILL.md` and `skills/pr-review/SKILL.md`: inspect configured formatting/lint, type-checking, static-analysis, security/secrets, and dependency/vulnerability tools plus core categories using existing evidence read-only; statuses (`passed`/`failed`/`not configured`/`not run`/`unverified`); configured failures block, configured missing evidence is a gap/unverified per plan, unconfigured categories are recommendations; require a compact evidence summary with no raw logs. Aligned `AGENTS.md` handoff guidance, `templates/TESTING.md`, and `TESTING.md` smoke rows.
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (11 skills passed); `git diff --check` clean at handoff; user confirmed manual smoke checks passed. CI run `52194457803`: ubuntu-latest and windows-latest passed; macos-latest job was cancelled due to runner availability and explicitly waived by the user.
+- **Follow-ups:** macOS CI job hangs/cancellations are a known runner annoyance; user does not require macOS verification.
