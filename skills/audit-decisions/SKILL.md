@@ -11,7 +11,7 @@ Follow the hard limits in root `AGENTS.md` and read `GLOSSARY.md` when present. 
 ## Audit process
 
 1. Establish the audit scope from the current conversation. If it is unclear which session or task to audit, ask using the `AGENTS.md` Interview method (question picker with the Dig deeper option).
-2. Gather context from the current conversation plus read-only inspection of the local planning tracker (`planning/in-progress.md`, `planning/completed.md`, `planning/backlog.md`), ADRs, glossary, and worktree diff when present. Do not modify files, the tracker, ADRs, Git, or databases.
+2. Gather context from the current conversation plus read-only inspection of the local planning tracker (`planning/in-progress.md`, `planning/completed.md`, `planning/backlog.md`) and active `planning/handoff.md` when present, ADRs, glossary, and worktree diff. Do not modify files, the tracker, handoff, ADRs, Git, or databases.
 3. Identify the important decisions and choices made during the session that affect design, scope, architecture, behavior, tooling, naming, workflow, or tradeoffs. Skip trivial mechanical edits.
 4. Assign each decision an integer confidence score from 0 to 100% and judge uncertainty explicitly: treat decisions roughly below 70% or with named material doubts as uncertain. Do not invent confidence or alternatives; if no strong alternative exists, say so.
 

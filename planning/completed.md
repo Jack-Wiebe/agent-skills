@@ -4,6 +4,14 @@ Completed tasks are recorded here only after the user confirms completion.
 
 ## Standalone tasks
 
+### Task: Required testing stage and commit-review rename
+
+- **Classification:** feature
+- **Completed:** 2026-12-29
+- **Outcome:** Refocused `/testing` as the post-change stage before review, renamed `/pre-commit-review` to `/commit-review`, and aligned AGENTS, indexes, templates, and affected skills around required testing evidence, static-analysis evidence, and commit-review handoff. This task was superseded in part by the later staged-handoff workflow, which changes the lifecycle while retaining the `/testing` and `/commit-review` names.
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (11 skills); `git diff --check` clean; user confirmed manual smoke and completion.
+- **Follow-ups:** None queued.
+
 ### Task: Portable multi-harness workflow pack
 
 - **Classification:** feature

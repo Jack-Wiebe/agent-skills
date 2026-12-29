@@ -2,11 +2,11 @@
 
 A portable, human-approved workflow pack for AI coding agents. This pack is **opencode-first** and also documents installation for **GitHub Copilot CLI** and **Claude Code**.
 
-- [`AGENTS.md`](AGENTS.md) — always-loaded rules for approval, planning, tracking, testing, review, handoff, hard Git/database limits, and the interactive question default.
-- [`AGENT_SKILLS.md`](AGENT_SKILLS.md) — skill index and optional installed-only helpers.
-- [`GLOSSARY.md`](GLOSSARY.md) — workflow vocabulary (Backlog, Phase, Task, Plan, Slice, Dependency, Checkpoint, session todos) plus a project-domain section.
+- [`AGENTS.md`](AGENTS.md) — always-loaded rules for Plan/Build modes, Discover/Dev/Testing/Review stages, approval and stage gates, handoffs, hard Git/database limits, and the interactive question default.
+- [`AGENT_SKILLS.md`](AGENT_SKILLS.md) — skill trigger index and optional installed-only helpers.
+- [`GLOSSARY.md`](GLOSSARY.md) — workflow vocabulary (Backlog, Task, Plan, Handoff, Discover, Dev, Testing, Review, modes, stages, gates, Slices, Checkpoints) plus a project-domain section.
 - `skills/` — eleven self-contained skills: `/workflow`, `/discovery`, `/feature`, `/bug`, `/chore`, `/refactor`, `/testing`, `/commit-review`, `/pr-review`, and manual-only `/setup-help` and `/audit-decisions`.
-- `templates/` — optional starters for target projects: `planning/{backlog,in-progress,completed}.md`, `TESTING.md`, and `docs/adr/0000-template.md`.
+- `templates/` — optional starters for target projects: `planning/{handoff,backlog,in-progress,completed}.md`, `TESTING.md`, and `docs/adr/0000-template.md`.
 
 This repository also keeps its own tracker in `planning/`, its installer/validator and tests in `scripts/` and `tests/`, and its testing guide in [`TESTING.md`](TESTING.md). Those are maintenance tooling for this pack; target projects receive the starter files from `templates/`.
 
@@ -109,14 +109,43 @@ gh skill install Jack-Wiebe/agent-skills --agent claude-code --scope project --a
 
 ## Using the workflow
 
-Once installed in a target project, start with the harness skill mechanism (in opencode, `@workflow` after a new session, or simply ask for project work and let inference route; in Copilot CLI/Claude Code, `/workflow`). The normal flow is:
+Once installed in a target project, start with the harness skill mechanism (in opencode, `@workflow` after a new session, or simply ask for project work and let inference route; in Copilot CLI/Claude Code, `/workflow`).
 
-1. `workflow` routes to `discovery` for open-ended ideation/assessment, or to `feature`/`bug`/`chore`/`refactor` for concrete work.
-2. The chosen skill applies the interview, plan approval, red-green TDD, tracking, and handoff rules from `AGENTS.md`.
-3. After implementation, the required `testing` stage writes/updates integration and E2E tests (or documents an exemption for docs/config-only or no-integration/E2E-surface changes), runs the full test suite, and loops failures back to the originating skill; green evidence passes to `commit-review`.
-4. Before handoff, `/commit-review` performs the read-only worktree review (testing-stage and static-analysis evidence plus a suggested Conventional Commits message), and you run the manual smoke-test checklist; `/pr-review` handles incoming PR readiness reviews.
+**Plan mode** and **Build mode** are opencode execution modes. **Discover**, **Dev**, **Testing**, and **Review** are workflow stages. A mode grants permission for a step; it does not choose the next stage. The user switches modes and approves each stage transition. The detailed gates, ownership, kickback routes, and handoff rules live in [`AGENTS.md`](AGENTS.md).
 
-The workflow skills do not perform Git mutations or database migrations. The user retains control of plan approval, manual smoke tests, and commits.
+```mermaid
+flowchart TD
+    REQ["Request"] --> ROUTE["/workflow classifies the request"]
+    ROUTE -->|"open-ended"| DISC["Discover: /discovery<br/>Plan mode; no writes"]
+    ROUTE -->|"concrete change"| DEVP["Dev: /feature /bug /chore /refactor<br/>Plan mode"]
+    ROUTE -->|"review request"| REQR["Direct review request"]
+
+    DISC -->|"approved direction"| BL["Build mode: write backlog idea only<br/>no handoff file"]
+    BL -.->|"user promotes idea"| DEVP
+
+    DEVP -->|"Plan approved"| PW["Build mode: write Plan and handoff only"]
+    PW --> G1["STOP: ask before implementation"]
+    G1 -->|"fresh approval"| DEV["Dev implementation<br/>unit TDD + early static analysis"]
+    DEV --> DH["Write Dev handoff + Checkpoint<br/>STOP: ask before Testing"]
+    DH -->|"user approves /testing"| TEST["Testing: observable changes to criteria<br/>integration/E2E + full suite"]
+    TEST -->|"product failure: ask to return to Dev"| DEV
+    TEST -->|"pass"| TH["Write Testing handoff + Checkpoint<br/>STOP: ask before Review"]
+    TH -->|"user approves /commit-review"| REV["Review: full handoff, criteria, static analysis"]
+    REV -->|"implementation or static failure:<br/>ask to return to Dev"| DEV
+    REV -->|"test evidence gap:<br/>ask to return to Testing"| TEST
+    REV -->|"round recorded"| RH["Write Review round + Checkpoint<br/>STOP"]
+    RH -.->|"optional PR review"| PROPT["/pr-review on active Task<br/>record round only after approval"]
+    PROPT -->|"fix needed: ask to return to Dev"| DEV
+    RH -->|"user confirms all review done"| DONE["Update completed.md<br/>clear index; delete handoff"]
+    PROPT -->|"user confirms completion"| DONE
+
+    REQR -->|"/commit-review"| REV
+    REQR -->|"/pr-review"| PRIN["Incoming PR readiness<br/>report Ready or Not ready<br/>no PR or source edits"]
+```
+
+`planning/handoff.md` is the single active Task record. Backlog, in-progress, and completed files stay concise: the backlog keeps long-term ideas, in-progress points to the handoff, and completed records the user-confirmed outcome after the handoff is deleted. Target projects receive the template as `templates/planning/handoff.md`.
+
+The workflow skills do not perform Git mutations or database migrations. The user retains control of mode switches, stage transitions, manual smoke tests, and commits.
 
 ## License
 

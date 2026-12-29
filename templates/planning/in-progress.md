@@ -1,25 +1,14 @@
 # In progress
 
-Exactly one active Task belongs here. Definitions for Backlog, Phase, Task, Plan, Slice, Dependency, Checkpoint, and session todos live in the project `GLOSSARY.md`.
+At most one active Task has an entry here. Definitions live in `GLOSSARY.md`.
 
-## Task: [Task title]
+## Active Task
 
-- **Classification:** [feature | bug | chore]
+- **Task:** [Task title]
+- **Classification:** [feature | bug | chore | refactor]
 - **Phase:** [Phase name, or "None (standalone task)"]
-- **Status:** [Approved | In progress | Blocked | In review | Awaiting user confirmation]
-- **Approved plan:** [Concise scope, acceptance criteria, test approach, likely files/seams, risks]
-- **Slices:**
-  - [ ] Slice 1 — [small verifiable step]
-    - **Done when:** [observable check]
-    - **Depends on:** [slice, task, or decision, or "nothing"]
-    - **Status:** [todo | in progress | done | blocked]
-  - [ ] Slice 2 — [small verifiable step]
-    - **Done when:** [observable check]
-    - **Depends on:** [Slice 1]
-    - **Status:** [todo]
-- **Latest checkpoint:**
-  - Done: [completed work]
-  - Current state: [what is in flight]
-  - Checks/tests run: [commands and results]
-  - Next action: [next concrete step]
-  - Open decisions: [none, or list]
+- **Status:** [Plan pending | Plan approved | In Dev | In Testing | In Review | Awaiting user confirmation]
+- **Approval pending:** [The next write or stage transition awaiting permission]
+- **Handoff:** [planning/handoff.md](handoff.md)
+
+The handoff is the active Task record: it holds the approved Plan, Slices, stage evidence, and latest Checkpoint. Do not duplicate them here.
