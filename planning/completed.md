@@ -4,6 +4,14 @@ Completed tasks are recorded here only after the user confirms completion.
 
 ## Standalone tasks
 
+### Task: Fresh-project onboarding guidance and top-level workflow diagram
+
+- **Classification:** feature
+- **Completed:** 2026-12-29
+- **Outcome:** Documented fresh-project onboarding in `README.md` (Git prerequisite, dry-run/install, copying `templates/TESTING.md` and `templates/planning/*.md`, optional ADR template, restart/reload, skip/`--force` update caveat) and added missing-`TESTING.md`/planning fallbacks that require asking before template initialization to `AGENTS.md` and `skills/testing/SKILL.md`. Added a `Workflow at a glance` Mermaid overview near the top of `README.md` with Plan/Implement/Verify/Commit cards, Specs/Diff/Approval artifacts, early handoff, and failure loop, cross-referenced with the preserved detailed lifecycle diagram. Updated `TESTING.md` smoke rows 32–33 and cleanup row 34.
+- **Verification:** `python3 -m unittest discover -s tests -v` (43 tests OK); `python3 scripts/validate_skills.py` (11 skills passed); `git diff --check` clean; installer dry-run → 20 creates, 0 writes; docs/instruction-only integration/E2E exemption recorded; Review Round 1 ready with no findings; user confirmed completion. No configured lint/type/security/dependency tools present; Mermaid rendering remains manual.
+- **Follow-ups:** None queued.
+
 ### Task: Harden cross-session stage handoffs
 
 - **Classification:** feature

@@ -10,6 +10,23 @@ A portable, human-approved workflow pack for AI coding agents. This pack is **op
 
 This repository also keeps its own tracker in `planning/`, its installer/validator and tests in `scripts/` and `tests/`, and its testing guide in [`TESTING.md`](TESTING.md). Those are maintenance tooling for this pack; target projects receive the starter files from `templates/`.
 
+## Workflow at a glance
+
+**Hand off early and often.** Each session works from the handoff and passes concrete artifacts to the next; the [detailed workflow](#using-the-workflow) below shows Discover, stage gates, approvals, and return paths.
+
+```mermaid
+flowchart LR
+    PROMPT["Prompt"] --> PLAN["1. Plan<br/>Plan mode"]
+    PLAN --> SPECS["Specs<br/>approved Plan + criteria"]
+    SPECS --> IMPL["2. Implement<br/>Dev"]
+    SPECS -.->|"early handoff"| VERIFY["3. Verify<br/>Testing + Review"]
+    IMPL --> DIFF["Diff"]
+    DIFF --> VERIFY
+    VERIFY --> APPROVAL["Approval"]
+    APPROVAL --> COMMIT["4. Commit<br/>user"]
+    VERIFY -->|"failing tests / review findings"| IMPL
+```
+
 ## How harnesses consume and choose skills
 
 All three harnesses follow the Agent Skills pattern: a skill folder contains `SKILL.md` with YAML frontmatter (`name`, `description`, plus optional fields such as `disable-model-invocation`) and a Markdown body. At session startup or before model steps, the harness advertises the skill IDs/names and **descriptions**; the body loads only when the skill is chosen (by the model based on the description or by explicit user invocation).
@@ -39,7 +56,7 @@ Paths and behavior were checked against **opencode 2.1.2** (primary), **GitHub C
 
 ## Install in a project
 
-The installer is a Python 3 standard-library script with no third-party dependencies. Run it from a local checkout of this pack, pointing at an existing target project directory.
+The installer is a Python 3 standard-library script with no third-party dependencies. Run it from a local checkout of this pack, pointing at an existing target project directory. The target should be a Git repository: the workflow records branch, base-commit, and worktree baselines for fresh-session resume and Review.
 
 On Linux or macOS:
 
@@ -68,6 +85,23 @@ Options:
 
 The installer copies `AGENTS.md`, `AGENT_SKILLS.md`, `GLOSSARY.md`, all `templates/**` files, and the eleven skill folders into the chosen harness directory. It never copies this repository's `planning/` tracker and never creates or modifies `opencode.json`.
 
+### First run in a target project
+
+1. From the pack checkout, preview the install for your harness, then run it without `--dry-run`:
+
+   ```sh
+   python3 scripts/install.py --target /path/to/project --dry-run
+   python3 scripts/install.py --target /path/to/project
+   ```
+
+2. Initialize project workflow files from the starter templates. The installer deliberately leaves your tracker and root testing guide untouched:
+   - If the project has no `TESTING.md`, copy `templates/TESTING.md` to `TESTING.md` and fill in its commands and smoke checklist.
+   - When starting tracker use, create `planning/` from `templates/planning/*.md` (or let the agent ask and initialize them with your approval).
+   - Optionally copy `templates/docs/adr/0000-template.md` to your ADR location.
+3. Restart or start a new session in opencode (or reload skills in your harness) and verify a skill ID loads. See [`TESTING.md`](TESTING.md) for the smoke checklist.
+
+For updates later, re-running without `--force` skips existing template/skill files and docs that already contain pack markers; `--force` replaces whole root docs, templates, and skill files with pack sources and no backups. Preview with `--dry-run` first.
+
 Safety rules:
 
 - By default, existing `AGENTS.md`, `AGENT_SKILLS.md`, or `GLOSSARY.md` are not overwritten. The installer appends a delimited block (`<!-- BEGIN agent-workflow-pack -->` … `<!-- END agent-workflow-pack -->`) after the existing content, preserving the file's line endings. For `GLOSSARY.md`, only the pack's `Workflow terms` section is appended so the target's `Project domain terms` stay intact. Review merged docs after installing, since project-specific rules and pack rules may need reconciling.
@@ -75,8 +109,6 @@ Safety rules:
 - Re-running without `--force` skips docs that already contain the pack markers and docs identical to the pack source; hand edits inside the managed block are not auto-updated. With `--force`, docs with existing, dangling, or malformed markers are overwritten.
 - Without `--force`, a dangling or malformed sentinel marker, or a missing pack source file, stops the installer before anything is written. Missing sources and invalid targets still fail preflight with `--force`.
 - `--dry-run` previews every planned action (`create`, `merge`, `overwrite`, or `skip`).
-
-After installing, restart or start a new session in opencode (or reload skills in your harness) and verify a skill ID loads. See [`TESTING.md`](TESTING.md) for the smoke checklist.
 
 ### Harness notes
 
@@ -112,6 +144,8 @@ gh skill install Jack-Wiebe/agent-skills --agent claude-code --scope project --a
 Once installed in a target project, start with the harness skill mechanism (in opencode, `@workflow` after a new session, or simply ask for project work and let inference route; in Copilot CLI/Claude Code, `/workflow`).
 
 **Plan mode** and **Build mode** are opencode execution modes. **Discover**, **Dev**, **Testing**, and **Review** are workflow stages. A mode grants permission for a step; it does not choose the next stage. The user switches modes and approves each stage transition. Each stage can run in a fresh session: the handoff and the files it names are the sole authority, never prior chat. A new session reads the control block, active stage section, and named inputs in reading order, verifies the recorded branch, fixed Task base commit, and worktree baseline, and stops to ask on missing inputs or drift. Recorded approvals are historical; direct invocation of a stage skill is stage-entry consent, while every write needs fresh current-session approval. Stage handoffs are self-contained and a standalone Decisions record carries choices across sessions. Dev also records a task-specific Manual smoke checklist in the handoff, Testing verifies it, and Review finalizes it and prints it in chat after review with findings and the suggested commit message. The detailed gates, ownership, kickback routes, and handoff rules live in [`AGENTS.md`](AGENTS.md).
+
+This detailed view expands the `Workflow at a glance` overview with Discover, stage gates, approvals, and kickback routes:
 
 ```mermaid
 flowchart TD

@@ -89,7 +89,7 @@ Do not complete a Task merely because implementation or review ended. After all 
 - Record significant decisions in the standalone **Decisions** section after Control when a choice is made or reversed: decision, reason, key alternative, stage/round, and status (`settled` or `revisit`). New sessions and `/audit-decisions` read this record instead of prior chat.
 - Keep the task-specific **Manual smoke checklist** after Decisions: Dev authors the initial concrete items, Testing verifies and updates them, and Review finalizes and prints them in chat after review. Never rely only on project-wide rows in `TESTING.md`; if there is no manual surface, list the deterministic check and expected result.
 - Read selectively by heading and follow the control block's reading order. Previous stages write a concise, self-contained **Handoff to next stage** subsection; that summary plus the relevant criteria is the input. Only Review reads the full handoff. Keep evidence to commands and short results; do not paste logs, diffs, raw reasoning, or repeated Plan text.
-- Ask before initializing missing planning files and use `templates/` when available.
+- Ask before initializing missing planning files or `TESTING.md`; use `templates/planning/` and `templates/TESTING.md` when available. Never create them silently.
 
 ## Approval and scope
 
