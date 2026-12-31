@@ -111,7 +111,7 @@ Grill every concrete task before planning:
 - Group independent questions into one picker round; keep dependent questions for later.
 - Put the recommended option first, label it Recommended, and phrase it so "yes" accepts it.
 - Every question picker must include an option labeled **"Dig deeper (pros/cons)"** stating that it will give pros and cons for each presented option and then re-ask. Do not rely on an automatically added free-form option.
-- If the user selects **"Dig deeper (pros/cons)"**, your visible reply must include a Markdown pros/cons section covering every option presented. Put this in visible chat, not only hidden reasoning. Only after that section may you re-display the same question(s), options, order, and labels, including the Dig deeper option again.
+- If the user selects **"Dig deeper (pros/cons)"**, first give one shared context paragraph for the round: a short re-pitch of every presented question that uses the terms from `GLOSSARY.md`. Write that paragraph in ASD-STE100 Simplified Technical English; only the re-pitch uses Simplified Technical English. Then your visible reply must include a Markdown pros/cons section covering every option presented. Put this in visible chat, not only hidden reasoning. Only after that section may you re-display the same question(s), options, order, and labels, including the Dig deeper option again.
 
 Read the project glossary when present. Challenge conflicting or overloaded terms and ask concrete scenarios to test boundaries. After Plan approval, update the glossary for resolved domain terms and offer an ADR only for a hard-to-reverse, surprising tradeoff with genuine alternatives.
 

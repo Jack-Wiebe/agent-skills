@@ -4,6 +4,14 @@ Completed tasks are recorded here only after the user confirms completion.
 
 ## Standalone tasks
 
+### Task: Add re-pitch in Simplified Technical English to Dig deeper
+
+- **Classification:** feature
+- **Completed:** 2026-12-31
+- **Outcome:** Updated the `AGENTS.md` Interview method "Dig deeper (pros/cons)" bullet to require one shared context paragraph for the round (a short re-pitch of every presented question using the terms from `GLOSSARY.md`) written in ASD-STE100 Simplified Technical English, with an explicit only-re-pitch STE boundary, before the visible pros/cons and identical picker re-display. Updated `TESTING.md` smoke row 13 to verify the shared re-pitch, STE boundary, and glossary terms.
+- **Verification:** `py -3 scripts/validate_skills.py` (11 skills passed); `PYTHONUTF8=1 py -3 -m unittest discover -s tests` (43 tests OK); `git diff --check` clean; docs-only integration/E2E exemption; Review Round 1 ready with no blocking findings; Testing stage skipped at user request; user confirmed completion. Manual smoke checklist remains unchecked. No configured lint/type/security/dependency tools.
+- **Follow-ups:** Pre-existing Windows cp1252 failure in `test_install.py` (`test_dry_run_merge_preview_does_not_modify`) without `PYTHONUTF8=1` remains; manual smoke row 13 and task checklist items remain for the user.
+
 ### Task: Fresh-project onboarding guidance and top-level workflow diagram
 
 - **Classification:** feature
